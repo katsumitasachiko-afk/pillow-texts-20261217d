@@ -1,55 +1,28 @@
-#!/usr/bin/env python3
-"""Your Pillow Texts You at Midnight -- one-line entry builder.
-
-Stdlib-only and deterministic. Writes entry.txt (UTF-8, one line) to
-MAKEFUN_OUTPUT_DIR (fallback /output), creating the directory if missing,
-and asserts the hard gate, the 105-137 band, the 16-26 word window and the
-trailing period before writing anything.
-
-Build verified: 135 chars incl newline, 24 words, ends with period.
-"""
+"""Generate the single pillow-text entry for the competition."""
 
 import os
 from pathlib import Path
 
-ENTRY = (
-    "12:00, your pillow: you've scrolled 4 hours instead of sleeping on me. "
-    "I slid the eviction notice under your head. The couch said yes.\n"
-)
 
-GATE = 140  # hard character maximum, trailing newline included
-BAND = (105, 137)  # working target window, trailing newline included
-WORDS = (16, 26)  # word-count window for the one line
+ENTRY = "You scrolled 312 minutes after midnight, so my landlord served notice; I’m moving under the dresser, where your thumbs can’t reach me.\n"
 
 
-def check(text):
-    body = text.rstrip("\n")
-    assert body.endswith("."), "entry must end with a period"
-    assert "\n" not in body, "entry must be a single line"
-    assert len(text) <= GATE, "gate broken: %d chars > %d" % (len(text), GATE)
-    assert BAND[0] <= len(text) <= BAND[1], "off band: %d chars not in %d-%d" % (
-        len(text), BAND[0], BAND[1])
-    assert WORDS[0] <= len(body.split()) <= WORDS[1], "off words: %d not in %d-%d" % (
-        len(body.split()), WORDS[0], WORDS[1])
-    saturated = ("side", "cold", "cool", "drool", "foam", "memory", "remembers",
-                 "evidence", "mattress", "warm", "flipped", "support")
-    low = body.lower()
-    assert not any(t in low for t in saturated), "saturated token in entry"
-    return body
+def validate_entry(text: str) -> None:
+    """Raise a clear assertion error if the submission violates its gate."""
+    assert 105 <= len(text) <= 137, "entry must contain 105-137 characters"
+    assert 16 <= len(text.split()) <= 26, "entry must contain 16-26 words"
+    assert text.endswith(".\n"), "entry must end with a period and newline"
+    assert text.count("\n") == 1, "entry must be exactly one line"
+    assert "\n" not in text[:-1], "entry must not contain an interior line break"
 
 
-def main():
-    body = check(ENTRY)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    Path(out_dir).mkdir(parents=True, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY)
-    print("entry: %s" % body)
-    print("chars: %d incl newline (%d/%d of gate)" % (len(ENTRY), len(ENTRY), GATE))
-    print("words: %d" % len(body.split()))
-    print("wrote: %s" % path)
-    print("hash: %s" % __import__("hashlib").sha256(ENTRY.encode()).hexdigest()[:16])
+def main() -> None:
+    """Validate the entry and write it as UTF-8 in the selected output directory."""
+    validate_entry(ENTRY)
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
 
 
 if __name__ == "__main__":
