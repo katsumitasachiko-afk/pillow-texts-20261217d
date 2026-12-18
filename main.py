@@ -10,6 +10,7 @@ Build verified: 135 chars incl newline, 24 words, ends with period.
 """
 
 import os
+from pathlib import Path
 
 ENTRY = (
     "12:00, your pillow: you've scrolled 4 hours instead of sleeping on me. "
@@ -40,7 +41,7 @@ def check(text):
 def main():
     body = check(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY)
